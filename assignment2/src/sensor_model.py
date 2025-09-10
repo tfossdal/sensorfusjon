@@ -3,7 +3,7 @@ import numpy as np
 
 from gaussian import MultiVarGauss2d
 from measurement import Measurement2d
-from solution import sensor_model as sensor_model_solu
+#from solution import sensor_model as sensor_model_solu
 
 
 @dataclass
@@ -13,14 +13,14 @@ class LinearSensorModel2d:
     R: np.ndarray
 
     def get_pred_meas(self, state_est: MultiVarGauss2d) -> MultiVarGauss2d:
-        pred_mean = None  # TODO
-        pred_cov = None  # TODO
+        pred_mean = self.H @ state_est.mean  #  H @ x_bar
+        pred_cov = self.H @ state_est.cov @ self.H.T + self.R  #  Σ_22 from 2b
 
         pred_meas = MultiVarGauss2d(pred_mean, pred_cov)
 
         # TODO replace this with own code
-        pred_meas = sensor_model_solu.LinearSensorModel2d.get_pred_meas(
-            self, state_est)
+        # pred_meas = sensor_model_solu.LinearSensorModel2d.get_pred_meas(
+        #     self, state_est)
 
         return pred_meas
 

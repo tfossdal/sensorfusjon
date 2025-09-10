@@ -9,15 +9,15 @@ def get_cond_state(state: MultiVarGauss2d,
                    sens_modl: LinearSensorModel2d,
                    meas: Measurement2d
                    ) -> MultiVarGauss2d:
-    pred_meas = None  # TODO
-    kalman_gain = None  # TODO
-    innovation = None  # TODO
-    cond_mean = None  # TODO
-    cond_cov = None  # TODO
+    pred_meas = sens_modl.get_pred_meas(state)  # 
+    kalman_gain =  np.linalg.solve(pred_meas.cov.T, (sens_modl.H @ state.cov).T).T # S = pred_meas.cov, solve for num.stab. and speed
+    innovation = meas.value - pred_meas.mean  # z - ẑ
+    cond_mean = state.mean + kalman_gain @ innovation  # TODO
+    cond_cov =  state.cov - kalman_gain @ sens_modl.H @ state.cov # TODO
 
     cond_state = MultiVarGauss2d(cond_mean, cond_cov)
 
     # TODO replace this with own code
-    cond_state = conditioning_solu.get_cond_state(state, sens_modl, meas)
+    #cond_state = conditioning_solu.get_cond_state(state, sens_modl, meas)
 
     return cond_state
